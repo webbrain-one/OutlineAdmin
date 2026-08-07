@@ -5,6 +5,20 @@ import React, { useEffect, useRef } from "react";
 import { CopyIcon } from "@/src/components/icons";
 import useQrCode from "@/src/hooks/use-qr-code";
 
+const copyToClipboard = (text: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+    }
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    textArea.style.left = "-9999px";
+    document.body.appendChild(textArea);
+    textArea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textArea);
+};
+
 interface Props {
     disclosure: UseDisclosureReturn;
     value: string | undefined;
@@ -30,18 +44,22 @@ export default function AccessKeyModal({ disclosure, value }: Props) {
                         <div ref={qrCodeContainerRef} className="rounded-xl overflow-hidden bg-default-100" />
                     </div>
 
-                    <Snippet
-                        classNames={{
-                            base: "!max-w-[280px] md:!max-w-[700px]",
-                            copyButton: "text-sm !min-w-6 !w-6 h-6",
-                            pre: "!ps-1 truncate"
-                        }}
-                        copyIcon={<CopyIcon size={16} />}
-                        hideSymbol={true}
-                        variant="flat"
-                    >
-                        {value}
-                    </Snippet>
+                    <div className="flex gap-2">
+                        <Snippet
+                            classNames={{
+                                base: "!max-w-[280px] md:!max-w-[700px]",
+                                copyButton: "hidden",
+                                pre: "!ps-1 truncate"
+                            }}
+                            hideSymbol={true}
+                            variant="flat"
+                        >
+                            {value}
+                        </Snippet>
+                        <Button isIconOnly size="sm" variant="flat" onPress={() => copyToClipboard(value)}>
+                            <CopyIcon size={16} />
+                        </Button>
+                    </div>
                 </ModalBody>
                 <ModalFooter>
                     <Button variant="flat" onPress={disclosure.onClose}>
